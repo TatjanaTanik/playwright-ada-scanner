@@ -1,6 +1,4 @@
 # Integration test: screenshots of real violations on the W3C demo page
-from playwright._impl import page
-
 from scanner.report import *
 from scanner.scan import scan
 
