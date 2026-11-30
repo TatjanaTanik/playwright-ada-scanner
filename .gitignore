@@ -227,3 +227,6 @@ __marimo__/
 
 # Playwright recordings: screenshots, videos, traces
 test-results/
+
+# ADA scan reports (generated on every run)
+reports/

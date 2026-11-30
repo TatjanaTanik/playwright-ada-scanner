@@ -1,10 +1,12 @@
 # Runs axe on the current page, or only inside an open modal if one is showing
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from pathlib import Path
 
 from axe_playwright_python.sync_playwright import Axe
 
 from scanner.config import ScanConfig
 from scanner.constants import *
+from scanner.report import report_folder, save_json
 
 
 def is_best_practice(violation):
@@ -34,6 +36,10 @@ class ScanResult:
     config: ScanConfig
     # The raw list of violations axe returned
     violations: list
+    # Items axe could not decide on: a person has to check them by hand
+    incomplete: list = field(default_factory=list)
+    # Where the JSON report was saved (set by scan())
+    report_path: Path | None = None
 
     @property
     def blocking(self):
@@ -78,4 +84,9 @@ def scan(page, name, modal=False, fail_on=None, include_aaa=False, include_best_
             open_modal.evaluate(f"element => element.removeAttribute('{SCAN_TARGET_ATTRIBUTE}', '')")
         target = "modal"
     # Result record the test can check
-    return ScanResult(name=name, url=page.url, target=target, config=config, violations=response["violations"])
+    result = ScanResult(name=name, url=page.url, target=target, config=config,
+                        violations=response["violations"], incomplete=response["incomplete"])
+
+    # Save the results into reports/<scan name>/results.json (overwrites the last run)
+    result.report_path = save_json(result, report_folder(name))
+    return result

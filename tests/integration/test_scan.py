@@ -1,4 +1,6 @@
 # Integration tests: our scanner against real public W3C example pages (needs internet)
+import json
+
 import pytest
 
 from scanner.scan import find_open_modal, scan
@@ -59,6 +61,28 @@ def test_scan_whole_page_finds_violations(page):
     assert result.target == "page"
     assert result.url == BAD_DEMO_PAGE
     assert len(result.violations) > 0
+
+
+def test_scan_saves_json_report(page, tmp_path, monkeypatch):
+    # Arrange: work inside a temp folder, so reports/ is created there
+    monkeypatch.chdir(tmp_path)
+    page.goto(BAD_DEMO_PAGE)
+
+    # Act: scanning saves the JSON on its own
+    result = scan(page, "W3C bad demo home")
+
+    # Assert: the file is in reports/<scan name>/results.json
+    assert result.report_path.exists()
+    assert result.report_path.name == "results.json"
+    assert result.report_path.parent.name == "W3C_bad_demo_home"
+    assert result.report_path.parent.parent.name == REPORTS_DIR
+
+    # and it holds the same violations and "check by hand" items as the result
+    data = json.loads(result.report_path.read_text(encoding="utf-8"))
+    assert data["blocking"] == result.blocking
+    assert data["warnings"] == result.warnings
+    assert data["incomplete"] == result.incomplete
+
 
 def test_scan_modal_scans_only_the_open_modal(page):
     # Arrange: open the W3C example page and click the button that opens the modal

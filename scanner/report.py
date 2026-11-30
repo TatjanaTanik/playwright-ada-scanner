@@ -1,4 +1,4 @@
-# Saves each scan as JSON file and a readable HTML report
+# Saves each scan as a JSON file and screenshots
 import json
 import re
 from datetime import datetime
@@ -28,6 +28,8 @@ def save_json(result, folder):
         "passed": not result.blocking,
         "blocking": result.blocking,
         "warnings": result.warnings,
+        # Needs a manual check: axe couldn't tell pass or fail
+        "incomplete": result.incomplete,
     }
     # write JSON text into results.json
     path = folder / "results.json"

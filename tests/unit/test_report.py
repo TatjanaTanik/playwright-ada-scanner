@@ -18,10 +18,11 @@ def test_report_folder_has_a_safe_name(tmp_path, monkeypatch):
 
 
 def test_save_json_writes_the_results(tmp_path):
-    # Arrange: a result with one critical violation
+    # Arrange: a result with one critical violation and one item to check by hand
     violation = {"id": "image-alt", "impact": "critical", "tags": ["wcag2a"], "nodes": [{}]}
+    needs_review = {"id": "color-contrast", "impact": "serious", "tags": ["wcag2aa"], "nodes": [{}]}
     result = ScanResult(name="Home", url="https://example.com", target="page",
-                        config=ScanConfig(), violations=[violation])
+                        config=ScanConfig(), violations=[violation], incomplete=[needs_review])
 
     # Act: save it into the temporary folder
     path = save_json(result, tmp_path)
@@ -31,3 +32,4 @@ def test_save_json_writes_the_results(tmp_path):
     assert data["name"] == "Home"
     assert data["passed"] is False
     assert data["blocking"][0]["id"] == "image-alt"
+    assert data["incomplete"][0]["id"] == "color-contrast"
