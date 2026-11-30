@@ -5,7 +5,7 @@ from scanner.scan import find_open_modal, scan
 from scanner.constants import *
 
 # W3C "bad" demo page: an ordinary page with no modals at all
-NO_MODAL_PAGE = "https://www.w3.org/WAI/demos/bad/before/home.html"
+BAD_DEMO_PAGE = "https://www.w3.org/WAI/demos/bad/before/home.html"
 
 # W3C's official modal dialog example (ARIA Authoring Practices Guide)
 MODAL_EXAMPLE_PAGE = "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/dialog/"
@@ -19,7 +19,7 @@ FIRST_MODAL_ID = "dialog1"
 
 def test_no_modal_returns_none(page):
     # Arrange: a page with no modal
-    page.goto(NO_MODAL_PAGE)
+    page.goto(BAD_DEMO_PAGE)
 
     # Assert: nothing found, so the whole page would be scanned
     assert find_open_modal(page) is None
@@ -50,14 +50,14 @@ def test_open_modal_is_found(page):
 
 def test_scan_whole_page_finds_violations(page):
     # Arrange: the W3C demo page, which is broken on purpose
-    page.goto(NO_MODAL_PAGE)
+    page.goto(BAD_DEMO_PAGE)
 
     # scan the whole page with default settings
     result = scan(page, "W3C bad demo home")
 
     # scans the page and looks for problems
     assert result.target == "page"
-    assert result.url == NO_MODAL_PAGE
+    assert result.url == BAD_DEMO_PAGE
     assert len(result.violations) > 0
 
 def test_scan_modal_scans_only_the_open_modal(page):

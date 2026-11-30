@@ -14,8 +14,25 @@ BEST_PRACTICE_TAG = "best-practice"
 ALLOWED_IMPACTS = ["critical", "serious", "moderate", "minor"]
 DEFAULT_FAIL_ON = ["critical", "serious", "moderate"]
 
+PAGE_LEVEL_TAGS = ["html", "head", "title", "meta", "body"]
+
 # modals: ARIA dialogs and the native <dialog> element
 MODAL_SELECTOR = '[role="dialog"], [role="alertdialog"], [aria-modal="true"], dialog[open]'
 
 # Temporary marker for the open modal, so axe scans only inside it
 SCAN_TARGET_ATTRIBUTE = "data-ada-scan-target"
+
+# axe impact levels
+SEVERITY_BY_IMPACT = {
+    "critical": "Critical",
+    "serious": "High",
+    "moderate": "Medium",
+    "minor": "Low",
+}
+
+# Folder for the reports
+REPORTS_DIR = "reports"
+
+# Max screenshot per rule
+MAX_SCREENSHOTS_PER_RULE = 3
+
