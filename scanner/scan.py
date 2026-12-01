@@ -40,6 +40,8 @@ class ScanResult:
     incomplete: list = field(default_factory=list)
     # Where the JSON report was saved (set by scan())
     report_path: Path | None = None
+    # Bug tickets filed for the blocking violations: [{"rule": ..., "ticket": ..., "new": ...}]
+    tickets: list = field(default_factory=list)
 
     @property
     def blocking(self):

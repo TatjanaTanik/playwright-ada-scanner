@@ -36,3 +36,15 @@ REPORTS_DIR = "reports"
 # Max screenshot per rule
 MAX_SCREENSHOTS_PER_RULE = 3
 
+
+# Tickets: max failing elements listed in one ticket (the rest are in results.json)
+MAX_ELEMENTS_PER_TICKET = 10
+
+# Every ticket title starts with this, so a board search can find our tickets
+TICKET_TITLE_PREFIX = "[ADA]"
+
+# Labels every ticket gets (the rule id is added too)
+TICKET_LABELS = ["ada-scan", "accessibility"]
+
+# Seconds to wait for a board's API before giving up
+HTTP_TIMEOUT = 30

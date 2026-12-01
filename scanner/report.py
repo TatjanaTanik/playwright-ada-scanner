@@ -30,6 +30,8 @@ def save_json(result, folder):
         "warnings": result.warnings,
         # Needs a manual check: axe couldn't tell pass or fail
         "incomplete": result.incomplete,
+        # Bug tickets filed for this scan (empty when none were filed)
+        "tickets": result.tickets,
     }
     # write JSON text into results.json
     path = folder / "results.json"
