@@ -31,6 +31,6 @@ Feature: Checkout accessibility
 When a scan finds blocking violations, it files **one ticket per rule**, for example `[ADA] image-alt: Checkout`, with the failing elements, how to fix them, and screenshots. If an open ticket with the same title already exists, it's reused and not filed twice.
 
 - **By default (local runs):** tickets are written as Markdown drafts in `reports/<scan name>/tickets/`, and nothing is sent.
-- **Real tickets:** set `ADA_TICKETS=1` (for example in CI) and the board's settings. Copy `.env.example` to `.env` and fill in the board your team uses.
+- **Real tickets:** put the board's settings in `.env` (copy `.env.example` and fill in the board your team uses), then turn tickets on for one run: `ADA_TICKETS=1 pytest tests/bdd`, or set `ADA_TICKETS=1` as a CI variable. `ADA_TICKETS` in `.env` is ignored on purpose, so real tickets are never left switched on by accident.
 
 Every scan also saves `reports/<scan name>/results.json`, with all violations, items to check by hand, and the filed tickets.

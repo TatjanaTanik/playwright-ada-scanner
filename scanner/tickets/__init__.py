@@ -2,9 +2,9 @@
 import os
 
 import requests
-from dotenv import load_dotenv
+from dotenv import dotenv_values
 
-from scanner.report import save_json, take_screenshots
+from scanner.report import SCREENSHOT_ERRORS, save_json, take_screenshots
 from scanner.tickets.azure import AzureSender
 from scanner.tickets.draft import build_drafts
 from scanner.tickets.file_sender import FileSender
@@ -12,8 +12,20 @@ from scanner.tickets.github import GitHubSender
 from scanner.tickets.jira import JiraSender
 from scanner.tickets.linear import LinearSender
 
-# Read settings from .env (if there is one); real env vars win
-load_dotenv()
+# Settings .env may not turn on: real tickets must be asked for in this run
+# (ADA_TICKETS=1 pytest ..., or a CI variable), never left on in a file
+NOT_FROM_DOTENV = {"ADA_TICKETS"}
+
+
+def load_settings(dotenv_path=None, environ=os.environ):
+    # Copy .env (if there is one) into the environment; real env vars win
+    for name, value in dotenv_values(dotenv_path).items():
+        if name in NOT_FROM_DOTENV or value is None:
+            continue
+        environ.setdefault(name, value)
+
+
+load_settings()
 
 # One sender per board; a new board = one new class + one line here
 SENDERS = {
@@ -60,9 +72,10 @@ def get_sender(board):
 
 
 # Errors one ticket can hit: board down or refusing (RequestException), an answer
-# without the fields we expect (KeyError, TypeError, ValueError), a screenshot
-# that can't be read (OSError). None of them may hide the accessibility result.
-TICKET_ERRORS = (requests.RequestException, KeyError, TypeError, ValueError, OSError)
+# without the fields we expect (KeyError, TypeError, ValueError, and AttributeError
+# when a part of it is null or a list instead of an object), a screenshot that
+# can't be read (OSError). None of them may hide the accessibility result.
+TICKET_ERRORS = (requests.RequestException, KeyError, TypeError, ValueError, AttributeError, OSError)
 
 
 def report_bugs(page, result, board):
@@ -76,8 +89,13 @@ def report_bugs(page, result, board):
 
     tickets = []
     try:
-        # Screenshots of the failing elements, to attach to the tickets
-        screenshots = take_screenshots(page, result.blocking, folder)
+        # Screenshots of the failing elements, to attach to the tickets.
+        # They are nice to have: if they fail, file the tickets without them
+        try:
+            screenshots = take_screenshots(page, result.blocking, folder)
+        except SCREENSHOT_ERRORS as error:
+            print(f"\nNo screenshots, filing tickets without them: {error!r}")
+            screenshots = {}
 
         for draft in build_drafts(result, screenshots):
             try:
