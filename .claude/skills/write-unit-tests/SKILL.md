@@ -1,9 +1,9 @@
 ---
-name: write-tests
-description: How to write pytest tests in playwright-ada-scanner. Use when adding or changing tests, when a new feature or bug fix needs unit tests, or when asked to "write tests", "add tests" or "test this".
+name: write-unit-tests
+description: How to write pytest unit tests in tests/unit/ for playwright-ada-scanner (no browser, no network, no real board). Use when adding or changing unit tests, or when a new feature or bug fix needs them. Not for Gherkin/BDD scenarios in tests/bdd/ or integration tests in tests/integration/.
 ---
 
-# Writing tests in this project
+# Writing unit tests in this project
 
 Every new feature or fix gets unit tests in `tests/unit/`. Unit tests use no browser, no network and no real board. Each test must be able to fail. If it would still pass with the feature removed, it tests nothing.
 
