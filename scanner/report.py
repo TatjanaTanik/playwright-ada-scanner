@@ -38,6 +38,7 @@ def save_json(result, folder):
     path.write_text(json.dumps(data, indent=2), encoding="utf-8")
     return path
 
+
 def take_screenshots(page, violations, folder):
     # Pictures go into <scan_folder>/screenshots
     screenshot_dir = folder / "screenshots"
@@ -50,7 +51,9 @@ def take_screenshots(page, violations, folder):
         screenshots[rule_id] = []
 
         # Only the first few failing elements of each rule
-        for number, node in enumerate(violation["nodes"][:MAX_SCREENSHOTS_PER_RULE], start=1):
+        for number, node in enumerate(
+            violation["nodes"][:MAX_SCREENSHOTS_PER_RULE], start=1
+        ):
             # axe gives the element's CSS selector as the first item of "target"
             selector = node["target"][0]
             # if elements inside iframes come as a list , not plain CSS - skip them
@@ -78,7 +81,9 @@ def take_screenshots(page, violations, folder):
 
             finally:
                 # returning outline back
-                element.evaluate("(element, value) => element.style.outline = value", original_outline)
-
+                element.evaluate(
+                    "(element, value) => element.style.outline = value",
+                    original_outline,
+                )
 
     return screenshots

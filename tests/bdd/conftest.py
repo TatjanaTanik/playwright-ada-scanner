@@ -58,7 +58,9 @@ def no_blocking(scenario_data):
     lines = [f"{result.name}: {len(result.blocking)} blocking rule(s) on {result.url}"]
     for violation in result.blocking:
         ticket = ticket_by_rule.get(violation["id"], "no ticket")
-        lines.append(f"  - {violation['id']} ({violation['impact']}, "
-                     f"{len(violation['nodes'])} element(s)): {ticket}")
+        lines.append(
+            f"  - {violation['id']} ({violation['impact']}, "
+            f"{len(violation['nodes'])} element(s)): {ticket}"
+        )
     lines.append(f"Full results: {result.report_path}")
     pytest.fail("\n".join(lines))

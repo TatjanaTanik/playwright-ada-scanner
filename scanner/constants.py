@@ -17,7 +17,9 @@ DEFAULT_FAIL_ON = ["critical", "serious", "moderate"]
 PAGE_LEVEL_TAGS = ["html", "head", "title", "meta", "body"]
 
 # modals: ARIA dialogs and the native <dialog> element
-MODAL_SELECTOR = '[role="dialog"], [role="alertdialog"], [aria-modal="true"], dialog[open]'
+MODAL_SELECTOR = (
+    '[role="dialog"], [role="alertdialog"], [aria-modal="true"], dialog[open]'
+)
 
 # Temporary marker for the open modal, so axe scans only inside it
 SCAN_TARGET_ATTRIBUTE = "data-ada-scan-target"

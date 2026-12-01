@@ -10,7 +10,9 @@ from scanner.constants import *
 BAD_DEMO_PAGE = "https://www.w3.org/WAI/demos/bad/before/home.html"
 
 # W3C's official modal dialog example (ARIA Authoring Practices Guide)
-MODAL_EXAMPLE_PAGE = "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/dialog/"
+MODAL_EXAMPLE_PAGE = (
+    "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/dialog/"
+)
 
 # Button on the example page that opens its first modal
 OPEN_MODAL_BUTTON = "Add Delivery Address"
@@ -96,11 +98,11 @@ def test_scan_modal_scans_only_the_open_modal(page):
     assert result.target == "modal"
     assert page.locator(f"[{SCAN_TARGET_ATTRIBUTE}]").count() == 0
 
+
 def test_modal_true_without_open_modal_fails_clearly(page):
     # Arrange: the example page with no open modal
     page.goto(MODAL_EXAMPLE_PAGE)
 
     # Assert: asking for a modal that isn't open stops with our clear message
     with pytest.raises(AssertionError, match="no open modal"):
-            scan(page, "Missing modal", modal=True)
-
+        scan(page, "Missing modal", modal=True)

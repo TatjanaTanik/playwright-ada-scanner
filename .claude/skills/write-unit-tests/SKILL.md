@@ -21,15 +21,20 @@ Every new feature or fix gets unit tests in `tests/unit/`. Unit tests use no bro
 ```python
 def test_board_down_does_not_stop_the_scan(tmp_path, monkeypatch, capsys):
     # Arrange: no real screenshots, and a board that can't be reached
-    monkeypatch.setattr(tickets, "take_screenshots", lambda page, violations, folder: {})
+    monkeypatch.setattr(
+        tickets, "take_screenshots", lambda page, violations, folder: {}
+    )
 
     class DownBoard:
         name = "Fake"
+
         def find_open(self, draft):
             raise requests.ConnectionError("board is down")
 
     # Act: the error must not reach the test
-    filed = report_bugs(page=None, result=make_result(tmp_path, [CRITICAL]), board=DownBoard())
+    filed = report_bugs(
+        page=None, result=make_result(tmp_path, [CRITICAL]), board=DownBoard()
+    )
 
     # Assert: nothing filed, and the skip is explained to the user
     assert filed == []
@@ -49,10 +54,24 @@ def test_board_down_does_not_stop_the_scan(tmp_path, monkeypatch, capsys):
 ```python
 from tests.unit.fake_http import FakeResponse, FakeSession
 
+
 def test_linear_creates_issue(linear_settings, draft):
     # Arrange: Linear answers with the new issue
-    session = FakeSession(FakeResponse({"data": {"issueCreate": {
-        "success": True, "issue": {"identifier": "WEB-4", "url": "https://linear.app/x/WEB-4"}}}}))
+    session = FakeSession(
+        FakeResponse(
+            {
+                "data": {
+                    "issueCreate": {
+                        "success": True,
+                        "issue": {
+                            "identifier": "WEB-4",
+                            "url": "https://linear.app/x/WEB-4",
+                        },
+                    }
+                }
+            }
+        )
+    )
 
     # Act
     url = LinearSender(session).create(draft)

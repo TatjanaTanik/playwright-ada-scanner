@@ -32,12 +32,17 @@ class AzureSender(TicketSender):
     def find_open(self, draft):
         # WIQL: Azure's query language; ' inside the title is written as ''
         title = draft.title.replace("'", "''")
-        query = ("SELECT [System.Id] FROM WorkItems WHERE [System.TeamProject] = @project "
-                 f"AND [System.WorkItemType] = 'Bug' AND [System.Title] = '{title}' "
-                 f"AND [System.State] NOT IN ({CLOSED_STATES})")
-        response = self.session.post(f"{self.base_url}/_apis/wit/wiql",
-                                     params={"api-version": API_VERSION},
-                                     json={"query": query}, timeout=HTTP_TIMEOUT)
+        query = (
+            "SELECT [System.Id] FROM WorkItems WHERE [System.TeamProject] = @project "
+            f"AND [System.WorkItemType] = 'Bug' AND [System.Title] = '{title}' "
+            f"AND [System.State] NOT IN ({CLOSED_STATES})"
+        )
+        response = self.session.post(
+            f"{self.base_url}/_apis/wit/wiql",
+            params={"api-version": API_VERSION},
+            json={"query": query},
+            timeout=HTTP_TIMEOUT,
+        )
         response.raise_for_status()
         items = response.json().get("workItems", [])
         return self.link(items[0]["id"]) if items else None
@@ -45,10 +50,13 @@ class AzureSender(TicketSender):
     def upload(self, path):
         # Upload one screenshot; Azure gives back a URL to link to the bug
         with open(path, "rb") as file:
-            response = self.session.post(f"{self.base_url}/_apis/wit/attachments",
-                                         params={"fileName": path.name, "api-version": API_VERSION},
-                                         headers={"Content-Type": "application/octet-stream"},
-                                         data=file, timeout=HTTP_TIMEOUT)
+            response = self.session.post(
+                f"{self.base_url}/_apis/wit/attachments",
+                params={"fileName": path.name, "api-version": API_VERSION},
+                headers={"Content-Type": "application/octet-stream"},
+                data=file,
+                timeout=HTTP_TIMEOUT,
+            )
         response.raise_for_status()
         return response.json()["url"]
 
@@ -57,17 +65,37 @@ class AzureSender(TicketSender):
         steps = f"<pre>{html.escape(draft.description)}</pre>"
         operations = [
             {"op": "add", "path": "/fields/System.Title", "value": draft.title},
-            {"op": "add", "path": "/fields/Microsoft.VSTS.TCM.ReproSteps", "value": steps},
-            {"op": "add", "path": "/fields/Microsoft.VSTS.Common.Priority", "value": AZURE_PRIORITY[draft.priority]},
-            {"op": "add", "path": "/fields/System.Tags", "value": "; ".join(draft.labels)},
+            {
+                "op": "add",
+                "path": "/fields/Microsoft.VSTS.TCM.ReproSteps",
+                "value": steps,
+            },
+            {
+                "op": "add",
+                "path": "/fields/Microsoft.VSTS.Common.Priority",
+                "value": AZURE_PRIORITY[draft.priority],
+            },
+            {
+                "op": "add",
+                "path": "/fields/System.Tags",
+                "value": "; ".join(draft.labels),
+            },
         ]
         for path in draft.screenshots:
-            operations.append({"op": "add", "path": "/relations/-",
-                               "value": {"rel": "AttachedFile", "url": self.upload(path)}})
+            operations.append(
+                {
+                    "op": "add",
+                    "path": "/relations/-",
+                    "value": {"rel": "AttachedFile", "url": self.upload(path)},
+                }
+            )
 
-        response = self.session.post(f"{self.base_url}/_apis/wit/workitems/$Bug",
-                                     params={"api-version": API_VERSION},
-                                     headers={"Content-Type": "application/json-patch+json"},
-                                     json=operations, timeout=HTTP_TIMEOUT)
+        response = self.session.post(
+            f"{self.base_url}/_apis/wit/workitems/$Bug",
+            params={"api-version": API_VERSION},
+            headers={"Content-Type": "application/json-patch+json"},
+            json=operations,
+            timeout=HTTP_TIMEOUT,
+        )
         response.raise_for_status()
         return self.link(response.json()["id"])

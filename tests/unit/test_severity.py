@@ -10,7 +10,11 @@ def test_only_critical():
 
 def test_team_names_become_axe_impacts():
     # Critical/High/Medium are the team's names for critical/serious/moderate
-    assert parse_severities("Critical, High, Medium") == ["critical", "serious", "moderate"]
+    assert parse_severities("Critical, High, Medium") == [
+        "critical",
+        "serious",
+        "moderate",
+    ]
 
 
 def test_all_means_all_four():

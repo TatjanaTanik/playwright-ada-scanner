@@ -4,9 +4,14 @@ from scanner.tickets.file_sender import FileSender
 
 
 def make_draft():
-    return TicketDraft(scan_name="Home page", rule_id="image-alt", title="[ADA] image-alt: Home page",
-                       description="Images need alt text", priority="Critical",
-                       labels=["ada-scan", "accessibility", "image-alt"])
+    return TicketDraft(
+        scan_name="Home page",
+        rule_id="image-alt",
+        title="[ADA] image-alt: Home page",
+        description="Images need alt text",
+        priority="Critical",
+        labels=["ada-scan", "accessibility", "image-alt"],
+    )
 
 
 def test_writes_markdown_then_finds_it_as_open(tmp_path, monkeypatch):

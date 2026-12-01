@@ -42,7 +42,9 @@ def board_key(board):
     # "Azure DevOps" -> "azure"; unknown names stop with a clear message
     key = BOARD_NAMES.get(" ".join(board.lower().split()))
     if key is None:
-        raise ValueError(f"Unknown board '{board}'. Use one of: Jira, Azure DevOps, Linear, GitHub, File")
+        raise ValueError(
+            f"Unknown board '{board}'. Use one of: Jira, Azure DevOps, Linear, GitHub, File"
+        )
     return key
 
 
@@ -83,12 +85,18 @@ def report_bugs(page, result, board):
             try:
                 existing = sender.find_open(draft)
                 if existing:
-                    tickets.append({"rule": draft.rule_id, "ticket": existing, "new": False})
+                    tickets.append(
+                        {"rule": draft.rule_id, "ticket": existing, "new": False}
+                    )
                     continue
-                tickets.append({"rule": draft.rule_id, "ticket": sender.create(draft), "new": True})
+                tickets.append(
+                    {"rule": draft.rule_id, "ticket": sender.create(draft), "new": True}
+                )
             except TICKET_ERRORS as error:
                 # Skip this rule's ticket and go on with the next one
-                print(f"\n{sender.name}: could not file a ticket for {draft.rule_id}: {error!r}")
+                print(
+                    f"\n{sender.name}: could not file a ticket for {draft.rule_id}: {error!r}"
+                )
     finally:
         # Even if something above crashed, save the tickets filed so far into results.json
         result.tickets = tickets

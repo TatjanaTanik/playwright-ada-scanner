@@ -5,6 +5,7 @@ from scanner.config import ScanConfig
 from scanner.report import *
 from scanner.scan import ScanResult
 
+
 def test_report_folder_has_a_safe_name(tmp_path, monkeypatch):
     # Arrange: work inside temp folder
     monkeypatch.chdir(tmp_path)
@@ -19,10 +20,26 @@ def test_report_folder_has_a_safe_name(tmp_path, monkeypatch):
 
 def test_save_json_writes_the_results(tmp_path):
     # Arrange: a result with one critical violation and one item to check by hand
-    violation = {"id": "image-alt", "impact": "critical", "tags": ["wcag2a"], "nodes": [{}]}
-    needs_review = {"id": "color-contrast", "impact": "serious", "tags": ["wcag2aa"], "nodes": [{}]}
-    result = ScanResult(name="Home", url="https://example.com", target="page",
-                        config=ScanConfig(), violations=[violation], incomplete=[needs_review])
+    violation = {
+        "id": "image-alt",
+        "impact": "critical",
+        "tags": ["wcag2a"],
+        "nodes": [{}],
+    }
+    needs_review = {
+        "id": "color-contrast",
+        "impact": "serious",
+        "tags": ["wcag2aa"],
+        "nodes": [{}],
+    }
+    result = ScanResult(
+        name="Home",
+        url="https://example.com",
+        target="page",
+        config=ScanConfig(),
+        violations=[violation],
+        incomplete=[needs_review],
+    )
 
     # Act: save it into the temporary folder
     path = save_json(result, tmp_path)
