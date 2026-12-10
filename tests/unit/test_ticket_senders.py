@@ -16,12 +16,19 @@ TITLE = "[ADA] image-alt: Home"
 def draft(tmp_path):
     screenshot = tmp_path / "image-alt_1.png"
     screenshot.write_bytes(b"png")
-    return TicketDraft(scan_name="Home", rule_id="image-alt", title=TITLE, description="Images need alt text",
-                       priority="Critical", labels=["ada-scan", "accessibility", "image-alt"],
-                       screenshots=[screenshot])
+    return TicketDraft(
+        scan_name="Home",
+        rule_id="image-alt",
+        title=TITLE,
+        description="Images need alt text",
+        priority="Critical",
+        labels=["ada-scan", "accessibility", "image-alt"],
+        screenshots=[screenshot],
+    )
 
 
 # ---------- Jira ----------
+
 
 @pytest.fixture
 def jira_settings(monkeypatch):
@@ -33,12 +40,24 @@ def jira_settings(monkeypatch):
 
 def test_jira_finds_open_ticket_by_exact_title(jira_settings, draft):
     # Search returns a look-alike and the real one; only the exact title counts
-    session = FakeSession(FakeResponse({"issues": [
-        {"key": "ADA-1", "fields": {"summary": "[ADA] image-alt: Home page"}},
-        {"key": "ADA-2", "fields": {"summary": TITLE}},
-    ]}))
+    session = FakeSession(
+        FakeResponse(
+            {
+                "issues": [
+                    {
+                        "key": "ADA-1",
+                        "fields": {"summary": "[ADA] image-alt: Home page"},
+                    },
+                    {"key": "ADA-2", "fields": {"summary": TITLE}},
+                ]
+            }
+        )
+    )
 
-    assert JiraSender(session).find_open(draft) == "https://team.atlassian.net/browse/ADA-2"
+    assert (
+        JiraSender(session).find_open(draft)
+        == "https://team.atlassian.net/browse/ADA-2"
+    )
     method, url, kwargs = session.calls[0]
     assert url == "https://team.atlassian.net/rest/api/3/search/jql"
     assert 'labels = "image-alt"' in kwargs["params"]["jql"]
@@ -70,19 +89,27 @@ def test_jira_failed_upload_still_returns_the_ticket(jira_settings, draft, capsy
 
     # Assert: the ticket is not lost, and the failed upload is reported
     assert link == "https://team.atlassian.net/browse/ADA-8"
-    assert "ADA-8 was created, but image-alt_1.png could not be attached" in capsys.readouterr().out
+    assert (
+        "ADA-8 was created, but image-alt_1.png could not be attached"
+        in capsys.readouterr().out
+    )
 
 
-def test_jira_missing_screenshot_file_still_returns_the_ticket(jira_settings, draft, capsys):
+def test_jira_missing_screenshot_file_still_returns_the_ticket(
+    jira_settings, draft, capsys
+):
     # The screenshot was deleted before upload: open() fails, the ticket stays
     draft.screenshots[0].unlink()
     session = FakeSession(FakeResponse({"key": "ADA-9"}))
 
-    assert JiraSender(session).create(draft) == "https://team.atlassian.net/browse/ADA-9"
+    assert (
+        JiraSender(session).create(draft) == "https://team.atlassian.net/browse/ADA-9"
+    )
     assert "could not be attached" in capsys.readouterr().out
 
 
 # ---------- Azure DevOps ----------
+
 
 @pytest.fixture
 def azure_settings(monkeypatch):
@@ -94,7 +121,10 @@ def azure_settings(monkeypatch):
 def test_azure_finds_open_bug(azure_settings, draft):
     session = FakeSession(FakeResponse({"workItems": [{"id": 42}]}))
 
-    assert AzureSender(session).find_open(draft) == "https://dev.azure.com/team/Web/_workitems/edit/42"
+    assert (
+        AzureSender(session).find_open(draft)
+        == "https://dev.azure.com/team/Web/_workitems/edit/42"
+    )
     query = session.calls[0][2]["json"]["query"]
     assert f"[System.Title] = '{TITLE}'" in query
     assert "NOT IN ('Closed', 'Done', 'Removed', 'Resolved')" in query
@@ -106,7 +136,9 @@ def test_azure_no_open_bug(azure_settings, draft):
 
 
 def test_azure_uploads_screenshot_then_creates_bug(azure_settings, draft):
-    session = FakeSession(FakeResponse({"url": "https://attachment/1"}), FakeResponse({"id": 43}))
+    session = FakeSession(
+        FakeResponse({"url": "https://attachment/1"}), FakeResponse({"id": 43})
+    )
 
     link = AzureSender(session).create(draft)
 
@@ -117,10 +149,14 @@ def test_azure_uploads_screenshot_then_creates_bug(azure_settings, draft):
     operations = {op["path"]: op["value"] for op in kwargs["json"]}
     assert operations["/fields/System.Title"] == TITLE
     assert operations["/fields/Microsoft.VSTS.Common.Priority"] == 1
-    assert operations["/relations/-"] == {"rel": "AttachedFile", "url": "https://attachment/1"}
+    assert operations["/relations/-"] == {
+        "rel": "AttachedFile",
+        "url": "https://attachment/1",
+    }
 
 
 # ---------- Linear ----------
+
 
 @pytest.fixture
 def linear_settings(monkeypatch):
@@ -129,15 +165,35 @@ def linear_settings(monkeypatch):
 
 
 def test_linear_finds_open_issue(linear_settings, draft):
-    session = FakeSession(FakeResponse({"data": {"issues": {"nodes": [{"url": "https://linear.app/x/WEB-3"}]}}}))
+    session = FakeSession(
+        FakeResponse(
+            {"data": {"issues": {"nodes": [{"url": "https://linear.app/x/WEB-3"}]}}}
+        )
+    )
 
     assert LinearSender(session).find_open(draft) == "https://linear.app/x/WEB-3"
-    assert session.calls[0][2]["json"]["variables"] == {"team": "team-1", "title": TITLE}
+    assert session.calls[0][2]["json"]["variables"] == {
+        "team": "team-1",
+        "title": TITLE,
+    }
 
 
 def test_linear_creates_issue(linear_settings, draft):
-    session = FakeSession(FakeResponse({"data": {"issueCreate": {
-        "success": True, "issue": {"identifier": "WEB-4", "url": "https://linear.app/x/WEB-4"}}}}))
+    session = FakeSession(
+        FakeResponse(
+            {
+                "data": {
+                    "issueCreate": {
+                        "success": True,
+                        "issue": {
+                            "identifier": "WEB-4",
+                            "url": "https://linear.app/x/WEB-4",
+                        },
+                    }
+                }
+            }
+        )
+    )
 
     assert LinearSender(session).create(draft) == "https://linear.app/x/WEB-4"
     assert session.headers["Authorization"] == "lin_key"
@@ -148,7 +204,9 @@ def test_linear_creates_issue(linear_settings, draft):
 
 def test_linear_not_created_is_a_clear_error(linear_settings, draft):
     # Linear answers success: false and no issue: a clear error, not a TypeError
-    session = FakeSession(FakeResponse({"data": {"issueCreate": {"success": False, "issue": None}}}))
+    session = FakeSession(
+        FakeResponse({"data": {"issueCreate": {"success": False, "issue": None}}})
+    )
 
     with pytest.raises(requests.HTTPError, match="issue for image-alt was not created"):
         LinearSender(session).create(draft)
@@ -164,6 +222,7 @@ def test_linear_graphql_error_is_raised(linear_settings, draft):
 
 # ---------- GitHub ----------
 
+
 @pytest.fixture
 def github_settings(monkeypatch):
     monkeypatch.setenv("GITHUB_TOKEN", "ghp_x")
@@ -171,12 +230,21 @@ def github_settings(monkeypatch):
 
 
 def test_github_finds_open_issue_by_exact_title(github_settings, draft):
-    session = FakeSession(FakeResponse([
-        {"title": "[ADA] image-alt: Home page", "html_url": "https://github.com/team/web/issues/1"},
-        {"title": TITLE, "html_url": "https://github.com/team/web/issues/2"},
-    ]))
+    session = FakeSession(
+        FakeResponse(
+            [
+                {
+                    "title": "[ADA] image-alt: Home page",
+                    "html_url": "https://github.com/team/web/issues/1",
+                },
+                {"title": TITLE, "html_url": "https://github.com/team/web/issues/2"},
+            ]
+        )
+    )
 
-    assert GitHubSender(session).find_open(draft) == "https://github.com/team/web/issues/2"
+    assert (
+        GitHubSender(session).find_open(draft) == "https://github.com/team/web/issues/2"
+    )
     method, url, kwargs = session.calls[0]
     # The issue list (always up to date), not Search (which lags behind)
     assert url == "https://api.github.com/repos/team/web/issues"
@@ -187,14 +255,21 @@ def test_github_finds_open_issue_by_exact_title(github_settings, draft):
 def test_github_reads_every_page(github_settings, draft, monkeypatch):
     # Arrange: 2 issues per page, and our issue is on page 2
     monkeypatch.setattr("scanner.tickets.github.PER_PAGE", 2)
-    other = {"title": "[ADA] image-alt: Cart", "html_url": "https://github.com/team/web/issues/1"}
+    other = {
+        "title": "[ADA] image-alt: Cart",
+        "html_url": "https://github.com/team/web/issues/1",
+    }
     session = FakeSession(
         FakeResponse([other, other]),
-        FakeResponse([{"title": TITLE, "html_url": "https://github.com/team/web/issues/9"}]),
+        FakeResponse(
+            [{"title": TITLE, "html_url": "https://github.com/team/web/issues/9"}]
+        ),
     )
 
     # Act + Assert
-    assert GitHubSender(session).find_open(draft) == "https://github.com/team/web/issues/9"
+    assert (
+        GitHubSender(session).find_open(draft) == "https://github.com/team/web/issues/9"
+    )
     assert [call[2]["params"]["page"] for call in session.calls] == [1, 2]
 
 
@@ -206,17 +281,32 @@ def test_github_no_open_issue_stops_after_last_page(github_settings, draft):
 
 
 def test_github_skips_pull_requests_with_the_same_title(github_settings, draft):
-    session = FakeSession(FakeResponse([
-        {"title": TITLE, "html_url": "https://github.com/team/web/pull/5", "pull_request": {}},
-    ]))
+    session = FakeSession(
+        FakeResponse(
+            [
+                {
+                    "title": TITLE,
+                    "html_url": "https://github.com/team/web/pull/5",
+                    "pull_request": {},
+                },
+            ]
+        )
+    )
     assert GitHubSender(session).find_open(draft) is None
 
 
 def test_github_creates_issue_with_priority_label(github_settings, draft):
-    session = FakeSession(FakeResponse({"html_url": "https://github.com/team/web/issues/3"}))
+    session = FakeSession(
+        FakeResponse({"html_url": "https://github.com/team/web/issues/3"})
+    )
 
     assert GitHubSender(session).create(draft) == "https://github.com/team/web/issues/3"
     method, url, kwargs = session.calls[0]
     assert url == "https://api.github.com/repos/team/web/issues"
-    assert kwargs["json"]["labels"] == ["ada-scan", "accessibility", "image-alt", "priority: Critical"]
+    assert kwargs["json"]["labels"] == [
+        "ada-scan",
+        "accessibility",
+        "image-alt",
+        "priority: Critical",
+    ]
     assert session.headers["Authorization"] == "Bearer ghp_x"

@@ -54,7 +54,9 @@ def describe(violation, result, screenshot_paths):
     if result.report_path:
         lines.append(f"Full scan results: `{result.report_path}`")
     if screenshot_paths:
-        lines.append("Screenshots: " + ", ".join(f"`{path.name}`" for path in screenshot_paths))
+        lines.append(
+            "Screenshots: " + ", ".join(f"`{path.name}`" for path in screenshot_paths)
+        )
     return "\n".join(lines)
 
 
@@ -68,13 +70,15 @@ def build_drafts(result, screenshots=None):
     for violation in result.blocking:
         rule_id = violation["id"]
         screenshot_paths = [folder / path for path in screenshots.get(rule_id, [])]
-        drafts.append(TicketDraft(
-            scan_name=result.name,
-            rule_id=rule_id,
-            title=ticket_title(rule_id, result.name),
-            description=describe(violation, result, screenshot_paths),
-            priority=SEVERITY_BY_IMPACT[violation["impact"]],
-            labels=TICKET_LABELS + [rule_id],
-            screenshots=screenshot_paths,
-        ))
+        drafts.append(
+            TicketDraft(
+                scan_name=result.name,
+                rule_id=rule_id,
+                title=ticket_title(rule_id, result.name),
+                description=describe(violation, result, screenshot_paths),
+                priority=SEVERITY_BY_IMPACT[violation["impact"]],
+                labels=TICKET_LABELS + [rule_id],
+                screenshots=screenshot_paths,
+            )
+        )
     return drafts

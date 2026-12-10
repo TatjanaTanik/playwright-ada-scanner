@@ -44,6 +44,7 @@ def save_json(result, folder):
     path.write_text(json.dumps(data, indent=2), encoding="utf-8")
     return path
 
+
 def screenshot_element(page, node, path):
     # Photographs one failing element with a red outline; False when it can't be shown
     # axe gives the element's CSS selector as the first item of "target"
@@ -70,7 +71,9 @@ def screenshot_element(page, node, path):
         page.screenshot(path=path)
     finally:
         # returning outline back
-        element.evaluate("(element, value) => element.style.outline = value", original_outline)
+        element.evaluate(
+            "(element, value) => element.style.outline = value", original_outline
+        )
     return True
 
 
@@ -85,7 +88,9 @@ def take_screenshots(page, violations, folder):
         screenshots[rule_id] = []
 
         # Only the first few failing elements of each rule
-        for number, node in enumerate(violation["nodes"][:MAX_SCREENSHOTS_PER_RULE], start=1):
+        for number, node in enumerate(
+            violation["nodes"][:MAX_SCREENSHOTS_PER_RULE], start=1
+        ):
             file_name = f"{rule_id}_{number}.png"
             try:
                 taken = screenshot_element(page, node, screenshot_dir / file_name)

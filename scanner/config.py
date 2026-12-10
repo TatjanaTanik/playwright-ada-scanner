@@ -13,7 +13,9 @@ class ScanConfig:
         self.fail_on = [impact.lower() for impact in self.fail_on]
         unknown = [impact for impact in self.fail_on if impact not in ALLOWED_IMPACTS]
         if unknown:
-            raise ValueError(f"Unknown impacts: {unknown}. Use {', '.join(ALLOWED_IMPACTS)}")
+            raise ValueError(
+                f"Unknown impacts: {unknown}. Use {', '.join(ALLOWED_IMPACTS)}"
+            )
 
     def axe_tags(self):
         # Start with A/AA tags every scan uses

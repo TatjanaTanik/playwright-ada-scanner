@@ -8,6 +8,7 @@ from scanner.config import ScanConfig
 from scanner.report import *
 from scanner.scan import ScanResult
 
+
 def test_report_folder_has_a_safe_name(tmp_path, monkeypatch):
     # Arrange: work inside temp folder
     monkeypatch.chdir(tmp_path)
@@ -22,10 +23,26 @@ def test_report_folder_has_a_safe_name(tmp_path, monkeypatch):
 
 def test_save_json_writes_the_results(tmp_path):
     # Arrange: a result with one critical violation and one item to check by hand
-    violation = {"id": "image-alt", "impact": "critical", "tags": ["wcag2a"], "nodes": [{}]}
-    needs_review = {"id": "color-contrast", "impact": "serious", "tags": ["wcag2aa"], "nodes": [{}]}
-    result = ScanResult(name="Home", url="https://example.com", target="page",
-                        config=ScanConfig(), violations=[violation], incomplete=[needs_review])
+    violation = {
+        "id": "image-alt",
+        "impact": "critical",
+        "tags": ["wcag2a"],
+        "nodes": [{}],
+    }
+    needs_review = {
+        "id": "color-contrast",
+        "impact": "serious",
+        "tags": ["wcag2aa"],
+        "nodes": [{}],
+    }
+    result = ScanResult(
+        name="Home",
+        url="https://example.com",
+        target="page",
+        config=ScanConfig(),
+        violations=[violation],
+        incomplete=[needs_review],
+    )
 
     # Act: save it into the temporary folder
     path = save_json(result, tmp_path)
@@ -37,7 +54,9 @@ def test_save_json_writes_the_results(tmp_path):
     assert data["blocking"][0]["id"] == "image-alt"
     assert data["incomplete"][0]["id"] == "color-contrast"
 
+
 # ---------- Screenshots (fake page: no browser) ----------
+
 
 class FakeElement:
     # Stands in for a Playwright locator; fail_on names the step that breaks
@@ -90,14 +109,23 @@ class FakePage:
 
 
 def violation_on(*selectors):
-    return {"id": "image-alt", "nodes": [{"target": [selector]} for selector in selectors]}
+    return {
+        "id": "image-alt",
+        "nodes": [{"target": [selector]} for selector in selectors],
+    }
 
 
 def test_screenshots_of_visible_elements(tmp_path):
     # Arrange: one normal element, one hidden, one inside an iframe (a list, not CSS)
     page = FakePage({"#logo": FakeElement(), "#hidden": FakeElement(visible=False)})
-    violation = {"id": "image-alt", "nodes": [{"target": ["#logo"]}, {"target": ["#hidden"]},
-                                              {"target": [["iframe", "#inside"]]}]}
+    violation = {
+        "id": "image-alt",
+        "nodes": [
+            {"target": ["#logo"]},
+            {"target": ["#hidden"]},
+            {"target": [["iframe", "#inside"]]},
+        ],
+    }
 
     # Act
     screenshots = take_screenshots(page, [violation], tmp_path)

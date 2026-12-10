@@ -17,8 +17,13 @@ ALL_VIOLATIONS = [CRITICAL_WCAG, MINOR_WCAG, MODERATE_BEST_PRACTICE]
 
 def make_result(config):
     # A ScanResult with all three fake violations and the given settings
-    return ScanResult(name="Test page", url="https://example.com", target="page",
-                      config=config, violations=ALL_VIOLATIONS)
+    return ScanResult(
+        name="Test page",
+        url="https://example.com",
+        target="page",
+        config=config,
+        violations=ALL_VIOLATIONS,
+    )
 
 
 def test_default_settings_block_only_critical_to_moderate_wcag():
@@ -32,7 +37,9 @@ def test_default_settings_block_only_critical_to_moderate_wcag():
 
 def test_minor_blocks_when_team_asks_for_it():
     # Arrange + Act: this team wants all four impacts to fail
-    result = make_result(ScanConfig(fail_on=["critical", "serious", "moderate", "minor"]))
+    result = make_result(
+        ScanConfig(fail_on=["critical", "serious", "moderate", "minor"])
+    )
 
     # Assert: minor now blocks too; best-practice still never blocks
     assert result.blocking == [CRITICAL_WCAG, MINOR_WCAG]

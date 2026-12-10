@@ -19,7 +19,9 @@ class GitHubSender(TicketSender):
         # "owner/repo"
         self.repo = self.settings["GITHUB_REPO"]
         self.session = session or requests.Session()
-        self.session.headers["Authorization"] = f"Bearer {self.settings['GITHUB_TOKEN']}"
+        self.session.headers["Authorization"] = (
+            f"Bearer {self.settings['GITHUB_TOKEN']}"
+        )
         self.session.headers["Accept"] = "application/vnd.github+json"
 
     def find_open(self, draft):
@@ -28,10 +30,16 @@ class GitHubSender(TicketSender):
         labels = f"ada-scan,{draft.rule_id}"
         page = 1
         while True:
-            response = self.session.get(f"{API_URL}/repos/{self.repo}/issues",
-                                        params={"state": "open", "labels": labels,
-                                                "per_page": PER_PAGE, "page": page},
-                                        timeout=HTTP_TIMEOUT)
+            response = self.session.get(
+                f"{API_URL}/repos/{self.repo}/issues",
+                params={
+                    "state": "open",
+                    "labels": labels,
+                    "per_page": PER_PAGE,
+                    "page": page,
+                },
+                timeout=HTTP_TIMEOUT,
+            )
             response.raise_for_status()
             issues = response.json()
             for issue in issues:
@@ -45,8 +53,13 @@ class GitHubSender(TicketSender):
 
     def create(self, draft):
         # Priority goes into a label: plain issues have no priority field
-        body = {"title": draft.title, "body": draft.description,
-                "labels": draft.labels + [f"priority: {draft.priority}"]}
-        response = self.session.post(f"{API_URL}/repos/{self.repo}/issues", json=body, timeout=HTTP_TIMEOUT)
+        body = {
+            "title": draft.title,
+            "body": draft.description,
+            "labels": draft.labels + [f"priority: {draft.priority}"],
+        }
+        response = self.session.post(
+            f"{API_URL}/repos/{self.repo}/issues", json=body, timeout=HTTP_TIMEOUT
+        )
         response.raise_for_status()
         return response.json()["html_url"]

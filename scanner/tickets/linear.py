@@ -38,8 +38,9 @@ class LinearSender(TicketSender):
 
     def call(self, query, variables):
         # GraphQL answers 200 even on errors, so check "errors" too
-        response = self.session.post(API_URL, json={"query": query, "variables": variables},
-                                     timeout=HTTP_TIMEOUT)
+        response = self.session.post(
+            API_URL, json={"query": query, "variables": variables}, timeout=HTTP_TIMEOUT
+        )
         response.raise_for_status()
         body = response.json()
         if body.get("errors"):
@@ -47,7 +48,9 @@ class LinearSender(TicketSender):
         return body["data"]
 
     def find_open(self, draft):
-        nodes = self.call(FIND_QUERY, {"team": self.team_id, "title": draft.title})["issues"]["nodes"]
+        nodes = self.call(FIND_QUERY, {"team": self.team_id, "title": draft.title})[
+            "issues"
+        ]["nodes"]
         return nodes[0]["url"] if nodes else None
 
     def create(self, draft):
@@ -60,5 +63,7 @@ class LinearSender(TicketSender):
         data = self.call(CREATE_MUTATION, {"input": issue_input})["issueCreate"]
         # Linear can answer success: false with no issue: say so clearly
         if not data.get("success") or not data.get("issue"):
-            raise requests.HTTPError(f"Linear: the issue for {draft.rule_id} was not created")
+            raise requests.HTTPError(
+                f"Linear: the issue for {draft.rule_id} was not created"
+            )
         return data["issue"]["url"]

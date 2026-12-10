@@ -5,7 +5,9 @@ from scanner.tickets import report_bugs
 from tests.integration.w3c_pages import *
 
 
-def test_report_bugs_writes_one_draft_per_rule_and_no_repeats(page, tmp_path, monkeypatch):
+def test_report_bugs_writes_one_draft_per_rule_and_no_repeats(
+    page, tmp_path, monkeypatch
+):
     # Arrange: reports/ in a temp folder, and never real tickets
     monkeypatch.chdir(tmp_path)
     monkeypatch.delenv("ADA_TICKETS", raising=False)
@@ -17,7 +19,10 @@ def test_report_bugs_writes_one_draft_per_rule_and_no_repeats(page, tmp_path, mo
     second = report_bugs(page, result, "File")
 
     # Assert: one Markdown draft per blocking rule
-    drafts = sorted(p.stem for p in (tmp_path / "reports" / "W3C_bad_demo_home" / "tickets").glob("*.md"))
+    drafts = sorted(
+        p.stem
+        for p in (tmp_path / "reports" / "W3C_bad_demo_home" / "tickets").glob("*.md")
+    )
     assert drafts == sorted(v["id"] for v in result.blocking)
     assert all(ticket["new"] for ticket in first)
     # The second run finds them all already open

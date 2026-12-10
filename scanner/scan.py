@@ -48,7 +48,8 @@ class ScanResult:
         # Violations that fail the test: impact is in fail_on AND it's a real WCAG rule
         # (best-practice never blocks: it's advice, not WCAG requirement)
         return [
-            v for v in self.violations
+            v
+            for v in self.violations
             if v["impact"] in self.config.fail_on and not is_best_practice(v)
         ]
 
@@ -58,11 +59,23 @@ class ScanResult:
         blocking = self.blocking
         return [v for v in self.violations if v not in blocking]
 
-def scan(page, name, modal=False, fail_on=None, include_aaa=False, include_best_practice=False):
+
+def scan(
+    page,
+    name,
+    modal=False,
+    fail_on=None,
+    include_aaa=False,
+    include_best_practice=False,
+):
     # Settings for this one scan; no fail_on given means the defaults
     if fail_on is None:
         fail_on = DEFAULT_FAIL_ON
-    config = ScanConfig(fail_on=fail_on, include_aaa=include_aaa, include_best_practice=include_best_practice)
+    config = ScanConfig(
+        fail_on=fail_on,
+        include_aaa=include_aaa,
+        include_best_practice=include_best_practice,
+    )
     # Tell axe to run only the rules for chosen WCAG levels
     options = {"runOnly": {"type": "tag", "values": config.axe_tags()}}
 
@@ -75,19 +88,35 @@ def scan(page, name, modal=False, fail_on=None, include_aaa=False, include_best_
         open_modal = find_open_modal(page)
         if open_modal is None:
             # None is open
-            raise AssertionError(f"{name}: modal=True but no open modal found on {page.url}")
+            raise AssertionError(
+                f"{name}: modal=True but no open modal found on {page.url}"
+            )
         # Marking the modal so the axe could find it with CSS selector
-        open_modal.evaluate(f"element => element.setAttribute('{SCAN_TARGET_ATTRIBUTE}', '')")
+        open_modal.evaluate(
+            f"element => element.setAttribute('{SCAN_TARGET_ATTRIBUTE}', '')"
+        )
         try:
             # scans only inside the element with the sticker
-            response = Axe().run(page, context=f"[{SCAN_TARGET_ATTRIBUTE}]", options=options).response
+            response = (
+                Axe()
+                .run(page, context=f"[{SCAN_TARGET_ATTRIBUTE}]", options=options)
+                .response
+            )
         finally:
             # Removing the sticker
-            open_modal.evaluate(f"element => element.removeAttribute('{SCAN_TARGET_ATTRIBUTE}', '')")
+            open_modal.evaluate(
+                f"element => element.removeAttribute('{SCAN_TARGET_ATTRIBUTE}', '')"
+            )
         target = "modal"
     # Result record the test can check
-    result = ScanResult(name=name, url=page.url, target=target, config=config,
-                        violations=response["violations"], incomplete=response["incomplete"])
+    result = ScanResult(
+        name=name,
+        url=page.url,
+        target=target,
+        config=config,
+        violations=response["violations"],
+        incomplete=response["incomplete"],
+    )
 
     # Save the results into reports/<scan name>/results.json (overwrites the last run)
     result.report_path = save_json(result, report_folder(name))
